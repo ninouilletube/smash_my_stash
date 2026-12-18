@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Smash My Stash</title>
-<meta name="claude:search" content="Calculatrice de tricot qui convertit le poids de laine possédé en mètres à partir du métrage d'une pelote. Elle estime l'épaisseur du fil et affiche un pense-bête des projets réalisables (bonnet, chaussettes, débardeur, pull, gilet) avec le métrage nécessaire. Par Nina Knitwear. Palette betterave profonde et rose clair, titres en Cormorant Garamond et texte sans serif.">
+<meta name="claude:search" content="Calculatrice de tricot qui convertit le poids de laine possédé en mètres à partir du métrage d'une pelote. On peut chercher un fil du commerce par son nom. Elle estime l'épaisseur du fil, s'adapte à la taille (XS à 5XL) et affiche un pense-bête des projets réalisables (bonnet, chaussettes, débardeur, pull, gilet) avec le métrage nécessaire. Par Nina Knitwear. Palette betterave profonde et rose clair, titres en Cormorant Garamond et texte sans serif.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -32,18 +32,34 @@ input,select,button{font:inherit;font-size:17px;color:inherit;font-variant-numer
 h1{font-size:clamp(40px,7vw,60px);color:var(--berry)}
 .lead{color:var(--mut);margin:8px 0 20px;max-width:60ch}
 .calc{background:var(--field);border-radius:22px;padding:22px;box-shadow:0 6px 0 var(--soft)}
+.search{position:relative;margin-bottom:18px}
+.search .in input{min-height:48px}
+#sug{position:absolute;z-index:5;left:0;right:0;top:calc(100% - 26px);margin:0;padding:6px;list-style:none;background:var(--card);border-radius:14px;box-shadow:0 10px 30px rgba(60,15,35,.18);max-height:300px;overflow:auto}
+#sug li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 12px;min-height:44px;border-radius:10px;cursor:pointer}
+#sug li span{color:var(--mut);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#sug li[aria-selected=true],#sug li:hover{background:var(--hl)}
+#sug .none{color:var(--mut);cursor:default}
+.hint{margin:6px 0 0 2px;font-size:14px;color:var(--mut)}
+.hint b{color:var(--berry)}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end}
 label{display:block;font-weight:600;font-size:16.5px;margin:0 0 6px;padding-inline-start:2px}
 .f{margin-bottom:14px}
 .in{display:flex;align-items:center;background:var(--card);border-radius:12px;padding:0 12px}
 .in input{border:0;background:none;width:100%;min-height:46px;outline:none}
+.in input{-moz-appearance:textfield;appearance:textfield}
+.in input::-webkit-outer-spin-button,.in input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .in input::placeholder{color:var(--mut);opacity:.6}
 .no-data{color:var(--mut)}
 .in span{color:var(--mut);font-weight:600}
 .in:focus-within{outline:3px solid var(--berry)}
-.pre{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 14px}
+.row2{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:12px;align-items:end}
+.row2 .f{margin:0}
+@media(max-width:600px){.row2{grid-template-columns:minmax(0,1fr);gap:14px}}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 14px}
 .pre button{border:0;background:none;border:1.5px solid var(--berry);color:var(--berry);border-radius:99px;padding:6px 12px;min-height:36px;cursor:pointer;font-size:14px;font-weight:600}
-.pre button:hover{background:var(--berry);color:var(--card)}
+.pre button{background:var(--card);min-height:34px;padding:4px 12px}
+@media(max-width:600px){.pre{grid-column:1/-1}}
+.pre button:hover,.pre button.on{background:var(--beet);border-color:var(--beet);color:#fff}
 .res{text-align:center;background:var(--beet);color:#fff;border-radius:22px;padding:28px 18px;box-shadow:0 6px 0 light-dark(#e9b9cc,#3a1526);display:grid;align-content:center;justify-items:center}
 @media(max-width:760px){.res{margin-top:22px}}
 .res .lbl{font:italic 500 22px/1 var(--serif);color:#ffd9e5}
@@ -61,17 +77,27 @@ label{display:block;font-weight:600;font-size:16.5px;margin:0 0 6px;padding-inli
   </div>
   <div>
     <form class="calc" id="form">
+      <div class="f search"><label for="q">Rechercher un fil</label><div class="in"><input id="q" type="text" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="ex. Drops Air, Sandnes Sunday…" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list"></div><ul id="sug" role="listbox" hidden></ul><p class="hint" id="hint">Pas dans la liste ? Remplis simplement les champs ci-dessous.</p></div>
       <div class="row">
         <div class="f"><label for="gpp">Poids d'une pelote</label><div class="in"><input id="gpp" type="number" inputmode="decimal" min="0" step="any" placeholder="ex. 50"><span>g</span></div></div>
         <div class="f"><label for="mpp">Métrage d'une pelote</label><div class="in"><input id="mpp" type="number" inputmode="decimal" min="0" step="any" placeholder="ex. 250"><span>m</span></div></div>
+        <div class="pre" id="pre"><button type="button" data-g="25">25 g</button><button type="button" data-g="50">50 g</button><button type="button" data-g="100">100 g</button></div>
       </div>
       <div class="f"><label for="have">Poids de laine que j'ai</label><div class="in"><input id="have" type="number" inputmode="decimal" min="0" step="any" placeholder="ex. 300"><span>g</span></div></div>
-      <div class="f" style="margin:0"><label for="cat">Épaisseur du fil</label><div class="in"><select id="cat" style="border:0;background:none;width:100%;min-height:46px;outline:none">
+      <div class="row2">
+        <div class="f"><label for="size">Ta taille</label><div class="in"><select id="size" style="border:0;background:none;width:100%;min-height:46px;outline:none"><option>XS</option><option>S</option><option selected>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option><option>4XL</option><option>5XL</option></select></div></div>
+        <div class="f"><label for="cat">Épaisseur du fil</label><div class="in"><select id="cat" style="border:0;background:none;width:100%;min-height:46px;outline:none">
         <option value="auto">Détection automatique</option>
-        <option value="0">Fin (fingering, sport, mohair)</option>
-        <option value="1">Moyen (DK, worsted)</option>
-        <option value="2">Épais (aran, bulky)</option>
+        <option value="0">Lace</option>
+        <option value="1">Fingering</option>
+        <option value="2">Sport</option>
+        <option value="3">DK</option>
+        <option value="4">Worsted</option>
+        <option value="5">Aran</option>
+        <option value="6">Bulky</option>
+        <option value="7">Super bulky</option>
       </select></div></div>
+      </div>
     </form>
   </div>
   <div class="res">
@@ -89,11 +115,14 @@ table{width:100%;border-collapse:collapse;background:var(--card);color:var(--ink
 th,td{padding:11px 12px;text-align:start;border-bottom:1px solid var(--soft)}
 th{font-size:16.5px;font-weight:700;background:var(--soft);vertical-align:middle;padding-block:14px;line-height:1.25}
 @media(min-width:601px){th,td{text-align:center}}
-th:first-child{width:26%}
+th:first-child{width:17%}
 th i{display:block;font-weight:400;font-size:14.5px;color:var(--mut);margin-top:2px}
 th.on i{color:inherit}
 td:first-child{font:600 19px/1.2 var(--serif)}
-td.n{white-space:nowrap}
+td.n{white-space:nowrap;font-size:14px}
+th{padding-inline:6px}td{padding-inline:6px}
+th:first-child{width:17%}
+@media(max-width:600px){#tab.sel td.n:not(.on){display:none}.stack td.n{font-size:15px}}
 td.on,th.on{background:var(--hl);font-weight:600}
 th.on{font-weight:700;background:var(--beet);color:#fff}
 th.on i{color:#f6d9e5}
@@ -101,22 +130,23 @@ th.on i{color:#f6d9e5}
 .ok{background:var(--beet);color:#fff}
 .ju{background:var(--mus);color:#2a0c22}
 .no{background:transparent;color:light-dark(#8a0f2e,#ff9fb4);border:1.5px solid currentColor}
-.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:18px}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-top:18px}
 .tips p{margin:0;background:var(--card);color:var(--ink);border-radius:14px;padding:14px 16px;line-height:1.45}
 .tips b{display:block;font:700 20px/1.2 var(--serif);color:var(--berry);margin-bottom:3px}
 </style>
 <section class="memo">
   <div class="wrap">
     <h2>Ce que tu peux (potentiellement) tricoter</h2>
-    <p class="note">Fourchettes indicatives pour un adulte taille M, en jersey. Vérifie toujours le métrage demandé par ton patron.</p>
+    <p class="note">Attention, il s'agit d'une estimation. Le métrage réel dépend du modèle, de ta tension et des techniques utilisées.</p>
     <table class="stack" id="tab">
-      <thead><tr><th>Projet</th><th id="h0">Fil fin <i>petites aiguilles</i></th><th id="h1">Fil moyen <i>aiguilles moyennes</i></th><th id="h2">Fil épais <i>aiguilles larges</i></th><th>Avec ta laine</th></tr></thead>
+      <thead><tr><th>Projet</th><th id="h0">Lace <i>1,5–2,25 mm</i></th><th id="h1">Fingering <i>2,25–3,25 mm</i></th><th id="h2">Sport <i>3,25–3,75 mm</i></th><th id="h3">DK <i>3,75–4,5 mm</i></th><th id="h4">Worsted <i>4,5–5 mm</i></th><th id="h5">Aran <i>5–6 mm</i></th><th id="h6">Bulky <i>6–8 mm</i></th><th id="h7">Super bulky <i>8 mm et +</i></th><th>Avec ta laine</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
     <div class="tips">
       <p><b>Marge</b>Prévois 10 % de plus que le patron, pour l'échantillon et les imprévus.</p>
-      <p><b>Taille</b>Compte +15 à 30 % pour un L ou XL, et environ −15 % pour un S.</p>
+      <p><b>Taille</b>Seuls les vêtements s'adaptent à ta taille ; les accessoires restent à peu près les mêmes.</p>
       <p><b>Torsades et côtes</b>Elles mangent du fil, ajoute 20 à 30 %.</p>
+      <p><b>Entre deux épaisseurs</b>Si ton fil est à la limite entre deux colonnes, fie-toi à la plus gourmande des deux.</p>
       <p><b>Mohair</b>Souvent tricoté en double avec un autre fil ; compte alors le métrage des deux.</p>
     </div>
   </div>
@@ -126,37 +156,79 @@ th.on i{color:#f6d9e5}
 {
 const $=id=>document.getElementById(id);
 const P=[[50,250],[25,310],[100,400],[50,125]];
-const L=['Fin','Moyen','Épais'];
+const L=["Lace", "Fingering", "Sport", "DK", "Worsted", "Aran", "Bulky", "Super bulky"];
+const SZ={XS:.87,S:.94,M:1,L:1.08,XL:1.16,'2XL':1.26,'3XL':1.38,'4XL':1.5,'5XL':1.62};
+const G=new Set(['Débardeur','T-shirt manches courtes','Haut manches longues ajusté','Pull classique','Gilet','Pull oversize']);
+const r10=x=>Math.round(x/10)*10;
 const D=[
- ['Mitaines / moufles',[150,250],[100,200],[70,120]],
- ['Bonnet',[250,400],[150,250],[80,150]],
- ['Snood / col',[250,400],[150,300],[100,200]],
- ['Chaussettes (paire)',[350,450],[250,350],[180,250]],
- ['Écharpe',[400,700],[300,500],[200,350]],
- ['Châle',[400,900],[350,700],[300,500]],
- ['Débardeur',[600,900],[400,650],[300,450]],
- ['T-shirt manches courtes',[800,1100],[550,800],[400,600]],
- ['Haut manches longues ajusté',[1000,1400],[750,1050],[550,800]],
- ['Pull classique',[1300,1700],[1000,1300],[700,1000]],
- ['Gilet',[1400,1900],[1100,1450],[800,1100]],
- ['Pull oversize',[1600,2100],[1200,1600],[900,1300]]
+ ["Mitaines / moufles", [220, 480], [150, 300], [130, 260], [110, 220], [110, 220], [110, 220], [80, 180], [60, 130]],
+ ["Bonnet", [300, 640], [200, 400], [160, 360], [120, 300], [110, 280], [100, 200], [80, 160], [50, 120]],
+ ["Snood / col", [270, 640], [180, 400], [150, 380], [120, 350], [110, 320], [90, 250], [70, 200], [50, 150]],
+ ["Chaussettes (paire)", [330, 720], [220, 450], [210, 420], [200, 380], [200, 350], [200, 320], [150, 260], [110, 190]],
+ ["Écharpe", [750, 1440], [500, 900], [430, 790], [350, 650], [320, 600], [280, 450], [210, 360], [150, 270]],
+ ["Châle", [600, 1920], [400, 1200], [400, 1040], [400, 850], [370, 780], [330, 550], [260, 440], [180, 330]],
+ ["Débardeur", [500, 1360], [500, 850], [460, 760], [400, 650], [370, 600], [330, 450], [260, 360], [180, 350]],
+ ["T-shirt manches courtes", [650, 1520], [650, 950], [600, 880], [550, 800], [510, 740], [440, 600], [340, 480], [240, 450]],
+ ["Haut manches longues ajusté", [1000, 2240], [1000, 1400], [910, 1260], [800, 1100], [740, 1010], [660, 1000], [510, 720], [360, 700]],
+ ["Pull classique", [1300, 2720], [1300, 1700], [1190, 1560], [1050, 1400], [970, 1300], [880, 1300], [680, 1000], [550, 900]],
+ ["Gilet", [1450, 3040], [1450, 1900], [1320, 1720], [1150, 1500], [1060, 1400], [940, 1400], [720, 1150], [510, 1100]],
+ ["Pull oversize", [1450, 3200], [1450, 2000], [1270, 1800], [1050, 1550], [1040, 1500], [1040, 1500], [810, 1200], [570, 1050]]
 ];
 const fmt=n=>Math.round(n).toLocaleString('fr-FR');
+const Y=[["Biches & Bûches","Le Petit Lambswool",50,248],["Biches & Bûches","Le Petit Silk & Mohair",25,212],["CaMaRose","Snefnug",50,110],["De Rerum Natura","Cyrano",100,150],["De Rerum Natura","Gilliatt",100,250],["De Rerum Natura","Ulysse",50,185],["Drops","Air",50,150],["Drops","Alaska",50,70],["Drops","Alpaca",50,167],["Drops","Alpaca Bouclé",50,140],["Drops","Andes",100,90],["Drops","Baby Merino",50,175],["Drops","Belle",50,120],["Drops","Big Merino",50,75],["Drops","Bomull-Lin",50,85],["Drops","Brushed Alpaca Silk",25,140],["Drops","Cotton Light",50,105],["Drops","Cotton Merino",50,110],["Drops","Daisy",50,110],["Drops","Fabel",50,205],["Drops","Fiesta",50,110],["Drops","Flora",50,210],["Drops","Karisma",50,100],["Drops","Kid-Silk",25,210],["Drops","Lima",50,100],["Drops","Loves You 7",50,170],["Drops","Melody",50,140],["Drops","Merino Extra Fine",50,105],["Drops","Muskat",50,100],["Drops","Nepal",50,75],["Drops","Nord",50,170],["Drops","Paris",50,75],["Drops","Polaris",100,36],["Drops","Puna",50,110],["Drops","Safran",50,160],["Drops","Saga",50,100],["Drops","Sky",50,190],["Drops","Snow",50,50],["Drops","Soft Tweed",50,130],["Du Store Alpakka","Sterk",50,137],["Gepard","Kid Seta",25,210],["Hjertegarn","Incawool",100,160],["Hobbii","Rainbow Cotton 8/8",50,75],["Isager","Alpaca 1",50,400],["Isager","Alpaca 2",50,250],["Isager","Highland Wool",50,275],["Isager","Silk Mohair",25,212],["Isager","Spinni",50,300],["Katia","Merino 100%",50,102],["Knitting for Olive","Compatible Cashmere",25,150],["Knitting for Olive","Cotton Merino",50,250],["Knitting for Olive","Heavy Merino",50,125],["Knitting for Olive","Merino",50,250],["Knitting for Olive","Pure Silk",50,250],["Knitting for Olive","Soft Silk Mohair",25,225],["Lana Grossa","Cool Wool",50,160],["Lang Yarns","Merino 120",50,120],["Lang Yarns","Mohair Luxe",25,175],["Lion Brand","Wool-Ease Thick & Quick",170,97],["Malabrigo","Arroyo",100,306],["Malabrigo","Lace",50,430],["Malabrigo","Mechita",100,384],["Malabrigo","Rios",100,192],["Malabrigo","Silky Merino",50,137],["Malabrigo","Sock",100,402],["Malabrigo","Worsted",100,192],["Phildar","Phil Partner 3,5",50,125],["Rosy Green Wool","Big Merino Hug",100,160],["Rosy Green Wool","Cheeky Merino Joy",100,320],["Rowan","Alpaca Classic",25,120],["Rowan","Felted Tweed",50,175],["Rowan","Kidsilk Haze",25,210],["Rowan","Pure Wool Superwash Worsted",100,200],["Sandnes Garn","Alpakka Følgetråd",50,400],["Sandnes Garn","Alpakka Silke",50,200],["Sandnes Garn","Double Sunday",50,108],["Sandnes Garn","Kos",50,150],["Sandnes Garn","Line",50,110],["Sandnes Garn","Mandarin Petit",50,180],["Sandnes Garn","Mini Alpakka",50,150],["Sandnes Garn","Peer Gynt",50,91],["Sandnes Garn","Poppy",50,110],["Sandnes Garn","Smart",50,100],["Sandnes Garn","Sunday",50,235],["Sandnes Garn","Tynn Merinoull",50,175],["Sandnes Garn","Tynn Peer Gynt",50,205],["Sandnes Garn","Tynn Silk Mohair",25,212],["Schachenmayr","Catania",50,125],["Schachenmayr","Merino Extrafine 120",50,120],["Scheepjes","Catona",50,125],["Scheepjes","Stone Washed",50,130],["Tukuwool","DK",100,250],["Tukuwool","Fingering",100,370],["Wool and the Gang","Crazy Sexy Wool",200,80]];
+const nz=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const YI=Y.map(y=>({b:y[0],n:y[1],g:y[2],m:y[3],k:nz(y[0]+' '+y[1])})).map(y=>(y.w=y.k.split(/[\s\-/&.]+/),y));
+let hits=[],sel=-1;
+function showSug(){
+  const q=nz($('q').value.trim()),u=$('sug');
+  if(!q){u.hidden=true;$('q').setAttribute('aria-expanded','false');return}
+  const w=q.split(/\s+/);hits=YI.filter(y=>w.every(t=>t.length<3?y.w.some(x=>x.startsWith(t)):y.k.includes(t))).slice(0,8);sel=hits.length?0:-1;
+  u.innerHTML=hits.length?hits.map((y,i)=>`<li role="option" id="o${i}" data-i="${i}" aria-selected="${i===sel}"><b>${esc(y.b)} ${esc(y.n)}</b><span>${y.g} g · ${y.m} m</span></li>`).join(''):'<li class="none">Aucun fil trouvé : remplis les champs à la main</li>';
+  u.hidden=false;$('q').setAttribute('aria-expanded','true');
+}
+function pick(i){
+  const y=hits[i];if(!y)return;
+  $('q').value=y.b+' '+y.n;$('gpp').value=y.g;$('mpp').value=y.m;
+  $('sug').hidden=true;$('q').setAttribute('aria-expanded','false');
+  $('hint').innerHTML=`<b>${esc(y.b)} ${esc(y.n)}</b> : ${y.g} g = ${y.m} m. Vérifie sur ton étiquette, les marques changent parfois leurs fils.`;
+  $('gpp').dispatchEvent(new Event('input',{bubbles:true}));
+}
+$('q').addEventListener('input',showSug);
+$('q').addEventListener('focus',()=>{if($('q').value.trim())showSug()});
+$('q').addEventListener('keydown',e=>{
+  if($('sug').hidden||!hits.length)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+hits.length)%hits.length;
+    [...$('sug').children].forEach((li,i)=>li.setAttribute('aria-selected',i===sel));$('o'+sel)?.scrollIntoView({block:'nearest'})}
+  else if(e.key==='Enter'){e.preventDefault();pick(sel)}
+  else if(e.key==='Escape'){$('sug').hidden=true}
+});
+$('sug').addEventListener('mousedown',e=>e.preventDefault());
+$('sug').addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(li)pick(+li.dataset.i)});
+$('q').addEventListener('blur',()=>{$('sug').hidden=true;$('q').setAttribute('aria-expanded','false')});
+
 
 function calc(){
   const g=+$('gpp').value,m=+$('mpp').value,h=+$('have').value;
   const per=g>0?m/g:0,tot=per*h,d100=per*100;
-  const auto=!(d100>0)?-1:d100>=300?0:d100>=180?1:2;
+  const T=[600,350,280,210,170,130,80,0],auto=!(d100>0)?-1:T.findIndex(t=>d100>=t);
   const c=$('cat').value==='auto'?auto:+$('cat').value;
   $('tot').textContent=fmt(tot);
-  $('thk').textContent=(g>0&&m>0)?`Fil ${L[c].toLowerCase()}${$('cat').value==='auto'?' (estimé)':''}`:'';
-  [0,1,2].forEach(i=>$('h'+i).className=i===c?'on':'');
-  $('rows').innerHTML=D.map(([n,...rg])=>{
+  $('thk').textContent=(g>0&&m>0)?`${L[c]}${$('cat').value==='auto'?' (estimé)':''}`:'';
+  L.forEach((_,i)=>$('h'+i).className=i===c?'on':'');
+  $('tab').classList.toggle('sel',c>=0);
+  document.querySelectorAll('#pre button').forEach(b=>b.classList.toggle('on',+b.dataset.g===g));
+  const sz=$('size').value,k=SZ[sz]||1;
+  const sum=(rg,j)=>rg.reduce((t,x)=>t+x[j],0);
+  const R=D.map(([n,...r0])=>{const f=G.has(n)?k:1;return [n,r0.map(([a,b])=>[r10(a*f),r10(b*f)])]})
+    .sort((x,y)=>c>=0?(x[1][c][0]-y[1][c][0]||sum(x[1],0)-sum(y[1],0)||x[1][c][1]-y[1][c][1]):(sum(x[1],0)-sum(y[1],0)||sum(x[1],1)-sum(y[1],1)));
+  $('rows').innerHTML=R.map(([n,rg])=>{
     const [a,b]=rg[c]||[0,0];
     const st=!(tot>0)||c<0?'<span class="no-data">–</span>':tot>=b?'<span class="st ok">Large</span>':tot>=a?'<span class="st ju">Ça peut passer</span>':'<span class="st no">Insuffisant</span>';
-    return `<tr><td>${n}</td>${rg.map((x,i)=>`<td class="n${i===c?' on':''}">${fmt(x[0])}–${fmt(x[1])} m</td>`).join('')}<td>${st}</td></tr>`;
+    return `<tr><td>${n}</td>${rg.map((x,i)=>`<td class="n${i===c?' on':''}">${fmt(x[0])}–${fmt(x[1])}</td>`).join('')}<td>${st}</td></tr>`;
   }).join('');
 }
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=$('gpp');f.value=b.dataset.g;f.dispatchEvent(new Event('input',{bubbles:true}))});
 $('form').addEventListener('input',calc);
 $('form').addEventListener('submit',e=>e.preventDefault());
 calc();
